@@ -1549,6 +1549,91 @@
         startAlarmWatcher();
       });
     })();
-  </script>
+  </script><div id="sakina-alarm-box" style="position:fixed;bottom:16px;left:16px;right:16px;z-index:9999;background:#0f2b2b;color:#f5ebd6;border:1px solid #c8a45d;border-radius:14px;padding:12px;font-family:inherit;display:flex;gap:8px;align-items:center;flex-wrap:wrap;box-shadow:0 8px 24px rgba(0,0,0,.35);">
+  <strong style="font-size:13px;">منبه السكينة:</strong>
+  <input id="sakina-alarm-time" type="time" style="padding:6px 8px;border-radius:8px;border:1px solid #c8a45d;background:#163b3b;color:#fff;">
+  <button id="sakina-alarm-set" type="button" style="padding:6px 12px;border-radius:8px;border:none;background:#c8a45d;color:#0f2b2b;font-weight:bold;cursor:pointer;">تفعيل</button>
+  <button id="sakina-alarm-test" type="button" style="padding:6px 10px;border-radius:8px;border:1px solid #c8a45d;background:transparent;color:#f5ebd6;cursor:pointer;">تجربة الرنة</button>
+  <span id="sakina-alarm-status" style="font-size:12px;opacity:.9;">غير مفعل</span>
+</div>
+
+<script>
+(() => {
+  let audioCtx = null;
+  let alarmTime = localStorage.getItem("sakina_alarm_time") || "";
+  let lastRangMinute = "";
+
+  const timeInput = document.getElementById("sakina-alarm-time");
+  const statusEl = document.getElementById("sakina-alarm-status");
+
+  if (alarmTime) {
+    timeInput.value = alarmTime;
+    statusEl.textContent = "مضبوط على " + alarmTime;
+  }
+
+  function playChime() {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+    if (!audioCtx) audioCtx = new AudioContextClass();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((freq, idx) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = freq;
+
+      const start = audioCtx.currentTime + idx * 0.22;
+      gain.gain.setValueAtTime(0.001, start);
+      gain.gain.exponentialRampToValueAtTime(0.25, start + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.55);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(start);
+      osc.stop(start + 0.6);
+    });
+  }
+
+  async function notifyAlarm(targetTime) {
+    playChime();
+    if ("Notification" in window && Notification.permission === "granted") {
+      new Notification("مذكرة السكينة", { body: "حان وقت التذكير (" + targetTime + ")" });
+    }
+    alert("حان وقت التذكير: " + targetTime);
+  }
+
+  document.getElementById("sakina-alarm-set").addEventListener("click", async () => {
+    alarmTime = timeInput.value;
+    if (!alarmTime) return;
+    localStorage.setItem("sakina_alarm_time", alarmTime);
+    lastRangMinute = "";
+    statusEl.textContent = "مضبوط على " + alarmTime;
+
+    playChime();
+    if ("Notification" in window && Notification.permission === "default") {
+      await Notification.requestPermission();
+    }
+  });
+
+  document.getElementById("sakina-alarm-test").addEventListener("click", () => {
+    playChime();
+    statusEl.textContent = "تمت تجربة الرنة";
+  });
+
+  setInterval(() => {
+    if (!alarmTime) return;
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, "0");
+    const mm = String(now.getMinutes()).padStart(2, "0");
+    const current = hh + ":" + mm;
+    if (current === alarmTime && lastRangMinute !== current) {
+      lastRangMinute = current;
+      notifyAlarm(current);
+    }
+  }, 1000);
+})();
+</script>
 </body>
 </html>

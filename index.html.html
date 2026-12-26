@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مذكرة السكينة | Sakina Journal</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Cairo & Amiri (AR) + Inter & Playfair Display (EN) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    if (window.tailwind) {
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              ivory: '#F9F7F2',
+              ivoryWarm: '#F1ECE2',
+              emeraldDeep: '#0F3D34',
+              emeraldSoft: '#EBF3F1',
+              goldMuted: '#C5A059',
+              goldSoft: '#F8F3E6',
+              ink: '#1E2422',
+              inkMuted: '#64706C'
+            }
+          }
+        }
+      };
+    }
+  </script>
+
+  <style>
+    /* Quiet Luxury Base Theme */
+    :root {
+      --ivory: #F9F7F2;
+      --ivory-warm: #F1ECE2;
+      --emerald-deep: #0F3D34;
+      --emerald-soft: #EBF3F1;
+      --gold-muted: #C5A059;
+      --gold-soft: #F8F3E6;
+      --ink: #1E2422;
+      --ink-muted: #64706C;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background-color: var(--ivory);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    html[lang="ar"] body { font-family: 'Cairo', system-ui, sans-serif; }
+    html[lang="ar"] .font-serif-luxury { font-family: 'Amiri', Georgia, serif; }
+    html[lang="en"] body { font-family: 'Inter', system-ui, sans-serif; }
+    html[lang="en"] .font-serif-luxury { font-family: 'Playfair Display', Georgia, serif; }
+
+    button, a, select { cursor: pointer; }
+
+    .tab-panel { display: none; animation: fadeIn 0.22s ease-out; }
+    .tab-panel.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulseGold {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(197, 160, 89, 0.28); }
+      50% { box-shadow: 0 0 0 7px rgba(197, 160, 89, 0); }
+    }
+    .active-step-card { animation: pulseGold 2.6s infinite; }
+
+    .card-luxury {
+      background-color: #ffffff;
+      border: 1px solid rgba(197, 160, 89, 0.28);
+      border-radius: 1rem;
+      box-shadow: 0 2px 10px rgba(15, 61, 52, 0.04);
+    }
+
+    /* Non-blocking Toast */
+    #toast {
+      position: fixed;
+      top: 1.25rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background-color: var(--emerald-deep);
+      color: #ffffff;
+      border: 1px solid rgba(197, 160, 89, 0.55);
+      padding: 0.7rem 1.25rem;
+      border-radius: 0.85rem;
+      font-size: 0.875rem;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(15, 61, 52, 0.2);
+      z-index: 9999;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      white-space: nowrap;
+      max-width: 92vw;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body class="bg-ivory text-ink min-h-screen flex flex-col">
+
+  <!-- TOP HEADER -->
+  <header class="bg-emeraldDeep text-white sticky top-0 z-40 shadow-md border-b border-goldMuted/30">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-goldMuted/20 border border-goldMuted/60 flex items-center justify-center text-goldMuted flex-shrink-0">
+          <i class="fa-solid fa-moon text-lg"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 id="headerBrand" class="text-base sm:text-lg font-extrabold truncate">مذكرة السكينة</h1>
+          <p id="headerTagline" class="text-[11px] text-goldMuted/90 truncate">انضباط هادئ • بركة • وعي</p>
+        </div>
+      </div>
+
+      <!-- Language Switcher -->
+      <div class="flex items-center gap-2 flex-shrink-0">
+        <button id="langToggleBtn" type="button" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-globe text-goldMuted"></i>
+          <span id="langToggleLabel">English</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- LIVE JOURNEY BAR -->
+    <div class="bg-emeraldDeep/95 border-t border-white/10">
+      <div class="max-w-5xl mx-auto px-4 py-2 flex flex-wrap items-center gap-2 text-[11px] sm:text-xs">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/10 font-bold">
+          <i class="fa-solid fa-trophy text-goldMuted"></i>
+          <span id="statusChallenge">—</span>
+        </span>
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/10 font-bold">
+          <i class="fa-solid fa-chart-simple text-goldMuted"></i>
+          <span id="statusProgress">0%</span>
+        </span>
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/10 font-bold">
+          <i class="fa-solid fa-fire text-goldMuted"></i>
+          <span id="statusStreak">0</span>
+        </span>
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/10 font-bold">
+          <i class="fa-solid fa-bell text-goldMuted"></i>
+          <span id="statusAlarms">0</span>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- 4-TAB NAVIGATION -->
+  <nav class="bg-white border-b border-goldMuted/25 sticky top-[104px] sm:top-[100px] z-30 shadow-sm">
+    <div class="max-w-5xl mx-auto px-2 sm:px-4 flex items-center gap-1 overflow-x-auto py-2">
+      <button type="button" data-tab="today" class="tab-btn whitespace-nowrap flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition">
+        <i class="fa-solid fa-list-check"></i>
+        <span data-i18n="tabToday">اليوم</span>
+      </button>
+      <button type="button" data-tab="sunnah" class="tab-btn whitespace-nowrap flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition">
+        <i class="fa-solid fa-book-quran"></i>
+        <span data-i18n="tabSunnah">القرآن والسنة</span>
+      </button>
+      <button type="button" data-tab="books" class="tab-btn whitespace-nowrap flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition">
+        <i class="fa-solid fa-book-open"></i>
+        <span data-i18n="tabBooks">مكتبة الكتب</span>
+      </button>
+      <button type="button" data-tab="challenges" class="tab-btn whitespace-nowrap flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition">
+        <i class="fa-solid fa-trophy"></i>
+        <span data-i18n="tabChallenges">التحديات والمنبهات</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 space-y-6 pb-16">
+
+    <!-- =================================================== -->
+    <!-- TAB 1: TODAY (اليوم)                                -->
+    <!-- =================================================== -->
+    <section id="panel-today" class="tab-panel active space-y-5">
+
+      <!-- Pinned Spiritual Anchor -->
+      <div class="card-luxury p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-r-4 border-r-goldMuted">
+        <div class="space-y-1.5">
+          <div class="flex items-center gap-2 text-[11px] font-extrabold text-goldMuted uppercase">
+            <i class="fa-solid fa-book-quran"></i>
+            <span id="anchorKindLabel">آية اليوم</span>
+          </div>
+          <p id="anchorText" class="font-serif-luxury text-xl sm:text-2xl text-emeraldDeep leading-relaxed"></p>
+          <p id="anchorSource" class="text-xs font-semibold text-inkMuted"></p>
+        </div>
+        <button id="goToSunnahBtn" type="button" class="self-start sm:self-center whitespace-nowrap px-4 py-2.5 rounded-xl bg-emeraldSoft hover:bg-emeraldDeep hover:text-white text-emeraldDeep text-xs font-bold transition" data-i18n="changeAnchorBtn">
+          تغيير الآية / الحديث
+        </button>
+      </div>
+
+      <!-- Progress + Add Task Bar -->
+      <div class="card-luxury p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-extrabold text-emeraldDeep" data-i18n="todayTitle">المهام التتابعية لليوم</h2>
+            <p id="todayStepSubtitle" class="text-xs text-inkMuted mt-0.5"></p>
+          </div>
+          <button id="resetTodayBtn" type="button" class="px-3.5 py-2 rounded-xl bg-ivoryWarm hover:bg-goldSoft text-emeraldDeep text-xs font-bold transition flex items-center gap-1.5">
+            <i class="fa-solid fa-rotate-left"></i>
+            <span data-i18n="resetTodayBtn">إعادة اليوم</span>
+          </button>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full h-3 bg-ivoryWarm rounded-full overflow-hidden">
+          <div id="todayProgressBar" class="h-full bg-emeraldDeep rounded-full transition-all duration-300" style="width: 0%;"></div>
+        </div>
+
+        <!-- Add Custom Task Form -->
+        <form id="addTaskForm" class="flex flex-col sm:flex-row gap-2 pt-1">
+          <input
+            id="newTaskInput"
+            type="text"
+            class="flex-1 px-4 py-2.5 rounded-xl bg-ivory border border-goldMuted/35 text-sm focus:outline-none focus:ring-2 focus:ring-goldMuted/50"
+            data-i18n-placeholder="addTaskPh"
+            placeholder="أضف مهمة جديدة (مثال: قراءة 5 صفحات، أذكار الصباح)..."
+          />
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-emeraldDeep hover:bg-emeraldDeep/90 text-white text-sm font-bold flex items-center justify-center gap-2 transition">
+            <i class="fa-solid fa-plus"></i>
+            <span data-i18n="addTaskBtn">إضافة مهمة</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Sequential Task List -->
+      <div id="tasksContainer" class="space-y-3"></div>
+
+      <!-- All Tasks Done Banner -->
+      <div id="allDoneBanner" class="hidden bg-emeraldDeep text-white rounded-2xl p-6 text-center space-y-3 border border-goldMuted/50 shadow-md">
+        <div class="w-12 h-12 rounded-full bg-goldMuted/20 border border-goldMuted flex items-center justify-center mx-auto text-goldMuted text-xl">
+          <i class="fa-solid fa-check-double"></i>
+        </div>
+        <h3 class="text-lg font-extrabold" data-i18n="allDoneTitle">ما شاء الله! أتممت جميع مهام اليوم</h3>
+        <p class="text-xs sm:text-sm text-emerald-100/90 max-w-md mx-auto" data-i18n="allDoneQuote">«أَحَبُّ الْأَعْمَالِ إِلَى اللَّهِ أَدْوَمُهَا وَإِنْ قَلَّ»</p>
+      </div>
+
+      <!-- End-of-Day Motivational Target & Gratitude -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="card-luxury p-5 space-y-2.5">
+          <label for="dailyGoalInput" class="text-sm font-extrabold text-emeraldDeep flex items-center gap-2">
+            <i class="fa-solid fa-bullseye text-goldMuted"></i>
+            <span data-i18n="endGoalLabel">هدفي المحفّز في نهاية اليوم</span>
+          </label>
+          <input
+            id="dailyGoalInput"
+            type="text"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-goldMuted/30 text-sm focus:outline-none focus:ring-2 focus:ring-goldMuted/50"
+            data-i18n-placeholder="endGoalPh"
+            placeholder="مثال: النوم براحة بال ورضا تام عن يومي..."
+          />
+        </div>
+
+        <div class="card-luxury p-5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <label for="gratitudeInput" class="text-sm font-extrabold text-emeraldDeep flex items-center gap-2">
+              <i class="fa-solid fa-heart text-goldMuted"></i>
+              <span data-i18n="gratitudeLabel">الامتنان والمزاج اليومي</span>
+            </label>
+            <div class="flex items-center gap-1" id="moodButtons">
+              <button type="button" data-mood="😌" class="mood-btn w-8 h-8 rounded-lg border text-sm transition" title="Calm">😌</button>
+              <button type="button" data-mood="😊" class="mood-btn w-8 h-8 rounded-lg border text-sm transition" title="Happy">😊</button>
+              <button type="button" data-mood="🤲" class="mood-btn w-8 h-8 rounded-lg border text-sm transition" title="Grateful">🤲</button>
+              <button type="button" data-mood="💪" class="mood-btn w-8 h-8 rounded-lg border text-sm transition" title="Focused">💪</button>
+            </div>
+          </div>
+          <textarea
+            id="gratitudeInput"
+            rows="2"
+            class="w-full px-3.5 py-2 rounded-xl bg-ivory border border-goldMuted/30 text-sm focus:outline-none focus:ring-2 focus:ring-goldMuted/50 resize-none"
+            data-i18n-placeholder="gratitudePh"
+            placeholder="اكتب نعمة واحدة أو أكثر تشكر الله عليها اليوم..."
+          ></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================== -->
+    <!-- TAB 2: QURAN & SAHIH SUNNAH (القرآن والسنة)         -->
+    <!-- =================================================== -->
+    <section id="panel-sunnah" class="tab-panel space-y-5">
+      <div>
+        <h2 class="text-2xl font-extrabold text-emeraldDeep" data-i18n="sunnahTitle">آيات قرآنية وأحاديث صحيحة</h2>
+        <p class="text-sm text-inkMuted mt-0.5" data-i18n="sunnahSub">اختر أي آية أو حديث صحيح لتثبيته كمرساة روحية في صفحة اليوم.</p>
+      </div>
+      <div id="sunnahGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- =================================================== -->
+    <!-- TAB 3: HABIT BOOKS LIBRARY (مكتبة الكتب)            -->
+    <!-- =================================================== -->
+    <section id="panel-books" class="tab-panel space-y-5">
+      <div>
+        <h2 class="text-2xl font-extrabold text-emeraldDeep" data-i18n="booksTitle">مكتبة كتب العادات والتركيز</h2>
+        <p class="text-sm text-inkMuted mt-0.5" data-i18n="booksSub">اضغط على «طبّق اليوم» لإضافة القاعدة إلى مهامك التتابعية أو «ضبط منبه» لتذكيرك بها.</p>
+      </div>
+      <div id="booksGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- =================================================== -->
+    <!-- TAB 4: CHALLENGES & ALARMS (التحديات والمنبهات)     -->
+    <!-- =================================================== -->
+    <section id="panel-challenges" class="tab-panel space-y-6">
+      <div>
+        <h2 class="text-2xl font-extrabold text-emeraldDeep" data-i18n="challengesTitle">التحديات والمنبهات الذكية</h2>
+        <p class="text-sm text-inkMuted mt-0.5" data-i18n="challengesSub">اختر تحدياً جاهزاً أو صمّم تحديك الخاص (1–365 يوماً) مع منبهات صوتية متكاملة.</p>
+      </div>
+
+      <!-- Active Challenge Day Grid -->
+      <div class="card-luxury p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-[11px] font-extrabold text-goldMuted uppercase" data-i18n="activeChLabel">التحدي النشط الآن</span>
+            <h3 id="activeChTitle" class="text-lg font-extrabold text-emeraldDeep">—</h3>
+          </div>
+          <div class="text-end">
+            <span id="activeChCount" class="text-sm font-extrabold text-emeraldDeep">0 / 1</span>
+            <p class="text-[11px] text-inkMuted" data-i18n="toggleDayHint">اضغط على أي يوم لتسجيله كمكتمل</p>
+          </div>
+        </div>
+        <div class="w-full h-2.5 bg-ivoryWarm rounded-full overflow-hidden">
+          <div id="activeChBar" class="h-full bg-goldMuted rounded-full transition-all duration-300" style="width: 0%;"></div>
+        </div>
+        <div id="dayGridContainer" class="grid grid-cols-7 sm:grid-cols-10 gap-2 max-h-60 overflow-y-auto p-1"></div>
+      </div>
+
+      <!-- Custom Challenge Builder -->
+      <form id="customChallengeForm" class="bg-emeraldDeep text-white rounded-2xl p-5 shadow-md border border-goldMuted/40 space-y-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-goldMuted/20 text-goldMuted flex items-center justify-center">
+            <i class="fa-solid fa-sliders"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-extrabold" data-i18n="customChTitle">صمّم تحديك الخاص</h3>
+            <p class="text-xs text-emerald-100/80" data-i18n="customChSub">حدد اسم التحدي وعدد الأيام (1 إلى 365)</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <input
+            id="customChName"
+            type="text"
+            class="sm:col-span-2 px-4 py-2.5 rounded-xl bg-white/10 border border-white/25 text-sm text-white placeholder-emerald-100/60 focus:outline-none focus:ring-2 focus:ring-goldMuted"
+            data-i18n-placeholder="customChNamePh"
+            placeholder="اسم التحدي (مثال: تحدي الاستيقاظ باكراً)"
+          />
+          <input
+            id="customChDays"
+            type="number"
+            min="1"
+            max="365"
+            value="21"
+            class="px-4 py-2.5 rounded-xl bg-white/10 border border-white/25 text-sm text-white font-bold focus:outline-none focus:ring-2 focus:ring-goldMuted"
+          />
+        </div>
+        <button type="submit" class="px-6 py-2.5 rounded-xl bg-goldMuted hover:bg-goldMuted/90 text-emeraldDeep text-sm font-extrabold transition flex items-center gap-2">
+          <i class="fa-solid fa-rocket"></i>
+          <span data-i18n="startCustomBtn">ابدأ التحدي المخصص</span>
+        </button>
+      </form>
+
+      <!-- Preset Challenges (All Open) -->
+      <div class="space-y-3">
+        <h3 class="text-sm font-extrabold text-emeraldDeep flex items-center gap-2">
+          <i class="fa-solid fa-layer-group text-goldMuted"></i>
+          <span data-i18n="presetChTitle">تحديات جاهزة (من يوم واحد إلى 365 يوماً)</span>
+        </h3>
+        <div id="presetChGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+
+      <!-- Smart Habit Alarms -->
+      <div class="card-luxury p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-ivoryWarm pb-3">
+          <div>
+            <h3 class="text-base font-extrabold text-emeraldDeep flex items-center gap-2">
+              <i class="fa-solid fa-bell text-goldMuted"></i>
+              <span data-i18n="alarmsTitle">منبهات العادات الذكية</span>
+            </h3>
+            <p class="text-xs text-inkMuted" data-i18n="alarmsSub">رنين صوتي هادئ مع إشعار المتصفح وتنبيه مرئي داخل التطبيق.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="enableNotifBtn" type="button" class="px-3.5 py-2 rounded-xl bg-ivoryWarm hover:bg-goldSoft text-emeraldDeep text-xs font-bold transition flex items-center gap-1.5">
+              <i class="fa-solid fa-bell-concierge text-goldMuted"></i>
+              <span data-i18n="enableNotifBtn">تفعيل الإشعارات</span>
+            </button>
+            <button id="testAlarmBtn" type="button" class="px-3.5 py-2 rounded-xl bg-emeraldSoft hover:bg-emeraldDeep hover:text-white text-emeraldDeep text-xs font-bold transition flex items-center gap-1.5">
+              <i class="fa-solid fa-volume-high"></i>
+              <span data-i18n="testAlarmBtn">اختبار المنبه</span>
+            </button>
+          </div>
+        </div>
+
+        <form id="addAlarmForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+          <input id="alarmTimeInput" type="time" value="05:30" class="sm:col-span-2 px-3 py-2.5 rounded-xl bg-ivory border border-goldMuted/30 text-sm font-mono font-bold" />
+          <select id="alarmTaskSelect" class="sm:col-span-4 px-3 py-2.5 rounded-xl bg-ivory border border-goldMuted/30 text-xs font-semibold text-emeraldDeep"></select>
+          <input id="alarmCustomInput" type="text" class="sm:col-span-4 px-3.5 py-2.5 rounded-xl bg-ivory border border-goldMuted/30 text-sm" data-i18n-placeholder="alarmLabelPh" placeholder="أو اكتب تذكيراً مخصصاً..." />
+          <button type="submit" class="sm:col-span-2 py-2.5 px-4 rounded-xl bg-emeraldDeep hover:bg-emeraldDeep/90 text-white text-sm font-bold transition" data-i18n="addAlarmBtn">إضافة منبه</button>
+        </form>
+
+        <div id="alarmsList" class="space-y-2"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- VISUAL ALARM MODAL -->
+  <div id="alarmModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4">
+    <div class="bg-white border-2 border-goldMuted rounded-2xl shadow-2xl max-w-sm w-full p-6 text-center space-y-4">
+      <div class="w-14 h-14 rounded-full bg-goldSoft text-goldMuted flex items-center justify-center mx-auto text-2xl">
+        <i class="fa-solid fa-bell"></i>
+      </div>
+      <div class="space-y-1">
+        <h3 id="alarmModalTitle" class="text-lg font-extrabold text-emeraldDeep" data-i18n="alarmModalTitle">حان وقت العادة</h3>
+        <p id="alarmModalTime" class="text-xs font-mono font-bold text-goldMuted">00:00</p>
+        <p id="alarmModalMessage" class="text-sm font-semibold text-ink pt-1"></p>
+      </div>
+      <button id="dismissAlarmModalBtn" type="button" class="w-full py-2.5 rounded-xl bg-emeraldDeep hover:bg-emeraldDeep/90 text-white text-sm font-extrabold transition" data-i18n="dismissBtn">
+        تم، حسناً
+      </button>
+    </div>
+  </div>
+
+  <!-- GLOBAL TOAST -->
+  <div id="toast" role="status" aria-live="polite">
+    <i class="fa-solid fa-circle-check text-goldMuted"></i>
+    <span id="toastMessage"></span>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =====================================================================
+      // 1. STATIC DATA (I18N, VERIFIED QURAN/SUNNAH, BOOKS, CHALLENGES)
+      // =====================================================================
+      const STORAGE_KEY = 'sakina_free_v6';
+
+      const I18N = {
+        ar: {
+          brand: 'مذكرة السكينة',
+          tagline: 'انضباط هادئ • بركة • وعي',
+          langBtn: 'English',
+          tabToday: 'اليوم',
+          tabSunnah: 'القرآن والسنة',
+          tabBooks: 'مكتبة الكتب',
+          tabChallenges: 'التحديات والمنبهات',
+          changeAnchorBtn: 'تغيير الآية / الحديث',
+          todayTitle: 'المهام التتابعية لليوم',
+          resetTodayBtn: 'إعادة اليوم',
+          addTaskPh: 'أضف مهمة جديدة (مثال: قراءة 5 صفحات، أذكار الصباح)...',
+          addTaskBtn: 'إضافة مهمة',
+          markDone: 'أتممت المهمة ✓',
+          lockedMsg: 'تُفتح بعد إتمام المهمة السابقة',
+          doneBadge: 'مكتملة',
+          allDoneTitle: 'ما شاء الله! أتممت جميع مهام اليوم',
+          allDoneQuote: '«أَحَبُّ الْأَعْمَالِ إِلَى اللَّهِ أَدْوَمُهَا وَإِنْ قَلَّ»',
+          endGoalLabel: 'هدفي المحفّز في نهاية اليوم',
+          endGoalPh: 'مثال: النوم براحة بال ورضا تام عن يومي...',
+          gratitudeLabel: 'الامتنان والمزاج اليومي',
+          gratitudePh: 'اكتب نعمة واحدة أو أكثر تشكر الله عليها اليوم...',
+          sunnahTitle: 'آيات قرآنية وأحاديث صحيحة',
+          sunnahSub: 'اختر أي آية أو حديث صحيح لتثبيته كمرساة روحية في صفحة اليوم.',
+          pinAnchorBtn: 'تثبيت كمرساة لليوم',
+          pinnedBadge: 'مثبّت اليوم ✓',
+          quranBadge: 'قرآن كريم',
+          hadithBadge: 'حديث صحيح',
+          booksTitle: 'مكتبة كتب العادات والتركيز',
+          booksSub: 'اضغط على «طبّق اليوم» لإضافة القاعدة إلى مهامك التتابعية أو «ضبط منبه» لتذكيرك بها.',
+          applyTodayBtn: 'طبّق اليوم',
+          setAlarmBtn: 'ضبط منبه',
+          challengesTitle: 'التحديات والمنبهات الذكية',
+          challengesSub: 'اختر تحدياً جاهزاً أو صمّم تحديك الخاص (1–365 يوماً) مع منبهات صوتية متكاملة.',
+          activeChLabel: 'التحدي النشط الآن',
+          toggleDayHint: 'اضغط على أي يوم لتسجيله كمكتمل',
+          customChTitle: 'صمّم تحديك الخاص',
+          customChSub: 'حدد اسم التحدي وعدد الأيام (1 إلى 365)',
+          customChNamePh: 'اسم التحدي (مثال: تحدي الاستيقاظ باكراً)',
+          startCustomBtn: 'ابدأ التحدي المخصص',
+          presetChTitle: 'تحديات جاهزة (من يوم واحد إلى 365 يوماً)',
+          startBtn: 'بدء التحدي',
+          activeBtn: 'نشط الآن ✓',
+          daysWord: 'يوم',
+          alarmsTitle: 'منبهات العادات الذكية',
+          alarmsSub: 'رنين صوتي هادئ مع إشعار المتصفح وتنبيه مرئي داخل التطبيق.',
+          enableNotifBtn: 'تفعيل الإشعارات',
+          testAlarmBtn: 'اختبار المنبه',
+          alarmLabelPh: 'أو اكتب تذكيراً مخصصاً...',
+          addAlarmBtn: 'إضافة منبه',
+          pickTaskOpt: '-- اختر من مهام اليوم --',
+          emptyAlarms: 'لا توجد منبهات حالياً.',
+          alarmModalTitle: 'حان وقت العادة',
+          dismissBtn: 'تم، حسناً',
+          toastTaskAdded: 'تمت إضافة المهمة بنجاح ✓',
+          toastStepDone: 'أحسنت! فُتحت المهمة التالية ✓',
+          toastDayDone: 'ما شاء الله! تم تسجيل إتمام اليوم في التحدي ✓',
+          toastTaskDeleted: 'تم حذف المهمة',
+          toastResetToday: 'تمت إعادة ضبط مهام اليوم',
+          toastAnchorPinned: 'تم تثبيت المرساة الروحية لليوم ✓',
+          toastBookApplied: 'تمت إضافة القاعدة إلى مهام اليوم ✓',
+          toastAlarmPrefilled: 'تم تجهيز المنبه في قسم التحديات والمنبهات ✓',
+          toastAlarmAdded: 'تمت إضافة المنبه بنجاح ✓',
+          toastAlarmEmpty: 'اختر مهمة أو اكتب تذكيراً أولاً',
+          toastNotifGranted: 'تم تفعيل إشعارات المتصفح ✓',
+          toastNotifDenied: 'الإشعارات غير مسموحة في هذا المتصفح',
+          toastCustomCh: 'تم إنشاء وتفعيل تحديك المخصص ✓',
+          toastChActive: 'تم تفعيل التحدي ✓'
+        },
+        en: {
+          brand: 'Sakina Journal',
+          tagline: 'Calm Discipline • Barakah • Focus',
+          langBtn: 'العربية',
+          tabToday: 'Today',
+          tabSunnah: 'Quran & Sunnah',
+          tabBooks: 'Habit Books',
+          tabChallenges: 'Challenges & Alarms',
+          changeAnchorBtn: 'Change Anchor',
+          todayTitle: "Today's Sequential Tasks",
+          resetTodayBtn: 'Reset Day',
+          addTaskPh: 'Add a new task (e.g., Read 5 pages, Morning Adhkar)...',
+          addTaskBtn: 'Add Task',
+          markDone: 'Mark Done ✓',
+          lockedMsg: 'Unlocks after completing the previous task',
+          doneBadge: 'Done',
+          allDoneTitle: 'MashaAllah! All tasks for today are complete',
+          allDoneQuote: '“The most beloved deeds to Allah are those that are most consistent, even if small.”',
+          endGoalLabel: 'End-of-Day Motivational Target',
+          endGoalPh: 'e.g., Sleep peacefully knowing I honored my day...',
+          gratitudeLabel: 'Daily Gratitude & Mood',
+          gratitudePh: 'Write one or more blessings you are grateful for today...',
+          sunnahTitle: 'Verified Quran & Sahih Sunnah',
+          sunnahSub: "Pick any verse or authentic Hadith to pin as today's spiritual anchor.",
+          pinAnchorBtn: "Pin as Today's Anchor",
+          pinnedBadge: 'Pinned Today ✓',
+          quranBadge: 'Holy Quran',
+          hadithBadge: 'Sahih Hadith',
+          booksTitle: 'Habit Books Library',
+          booksSub: 'Click “Apply Today” to add to Today’s tasks or “Set Alarm” to schedule a reminder.',
+          applyTodayBtn: 'Apply Today',
+          setAlarmBtn: 'Set Alarm',
+          challengesTitle: 'Challenges & Smart Alarms',
+          challengesSub: 'Pick a preset challenge or build your own (1–365 days) with gentle audio alarms.',
+          activeChLabel: 'Currently Active Challenge',
+          toggleDayHint: 'Click any day to toggle completion',
+          customChTitle: 'Custom Challenge Builder',
+          customChSub: 'Set a challenge name and number of days (1–365)',
+          customChNamePh: 'Challenge name (e.g., Early Fajr Reset)',
+          startCustomBtn: 'Start Challenge',
+          presetChTitle: 'Preset Challenges (1 to 365 Days)',
+          startBtn: 'Start Challenge',
+          activeBtn: 'Active ✓',
+          daysWord: 'days',
+          alarmsTitle: 'Smart Habit Alarms',
+          alarmsSub: 'Gentle Web Audio chime with browser notification and in-app visual alert.',
+          enableNotifBtn: 'Enable Notifications',
+          testAlarmBtn: 'Test Alarm',
+          alarmLabelPh: 'Or type a custom reminder...',
+          addAlarmBtn: 'Add Alarm',
+          pickTaskOpt: "-- Pick from today's tasks --",
+          emptyAlarms: 'No alarms added yet.',
+          alarmModalTitle: 'Time for Your Habit',
+          dismissBtn: 'Got it',
+          toastTaskAdded: 'Task added successfully ✓',
+          toastStepDone: 'Well done! Next task unlocked ✓',
+          toastDayDone: 'MashaAllah! Day logged in your challenge ✓',
+          toastTaskDeleted: 'Task deleted',
+          toastResetToday: "Today's tasks reset",
+          toastAnchorPinned: "Pinned as today's spiritual anchor ✓",
+          toastBookApplied: "Rule added to today's tasks ✓",
+          toastAlarmPrefilled: 'Reminder prefilled in Challenges & Alarms ✓',
+          toastAlarmAdded: 'Alarm added successfully ✓',
+          toastAlarmEmpty: 'Pick a task or enter a reminder first',
+          toastNotifGranted: 'Browser notifications enabled ✓',
+          toastNotifDenied: 'Notifications are not permitted in this browser',
+          toastCustomCh: 'Custom challenge created & activated ✓',
+          toastChActive: 'Challenge activated ✓'
+        }
+      };
+
+      const ANCHORS = [
+        {
+          id: 1,
+          kind: 'quran',
+          arText: 'إِنَّ مَعَ الْعُسْرِ يُسْرًا',
+          arSrc: 'سورة الشرح: 6',
+          enText: 'Indeed, with hardship comes ease.',
+          enSrc: 'Surah Ash-Sharh: 6'
+        },
+        {
+          id: 2,
+          kind: 'hadith',
+          arText: 'أَحَبُّ الْأَعْمَالِ إِلَى اللَّهِ أَدْوَمُهَا وَإِنْ قَلَّ',
+          arSrc: 'صحيح البخاري (6464) وصحيح مسلم (783)',
+          enText: 'The most beloved deeds to Allah are those that are most consistent, even if small.',
+          enSrc: 'Sahih al-Bukhari (6464) & Sahih Muslim (783)'
+        },
+        {
+          id: 3,
+          kind: 'quran',
+          arText: 'وَاذْكُر رَّبَّكَ إِذَا نَسِيتَ',
+          arSrc: 'سورة الكهف: 24',
+          enText: 'And remember your Lord when you forget.',
+          enSrc: 'Surah Al-Kahf: 24'
+        },
+        {
+          id: 4,
+          kind: 'hadith',
+          arText: 'احْرِصْ عَلَى مَا يَنْفَعُكَ، وَاسْتَعِنْ بِاللَّهِ وَلَا تَعْجِزْ',
+          arSrc: 'صحيح مسلم (2664)',
+          enText: 'Strive for that which will benefit you, seek the help of Allah, and do not feel helpless.',
+          enSrc: 'Sahih Muslim (2664)'
+        },
+        {
+          id: 5,
+          kind: 'quran',
+          arText: 'وَاسْتَعِينُوا بِالصَّبْرِ وَالصَّلَاةِ',
+          arSrc: 'سورة البقرة: 45',
+          enText: 'And seek help through patience and prayer.',
+          enSrc: 'Surah Al-Baqarah: 45'
+        },
+        {
+          id: 6,
+          kind: 'hadith',
+          arText: 'نِعْمَتَانِ مَغْبُونٌ فِيهِمَا كَثِيرٌ مِنَ النَّاسِ: الصِّحَّةُ وَالْفَرَاغُ',
+          arSrc: 'صحيح البخاري (6412)',
+          enText: 'There are two blessings which many people lose: health and free time.',
+          enSrc: 'Sahih al-Bukhari (6412)'
+        },
+        {
+          id: 7,
+          kind: 'quran',
+          arText: 'لَئِن شَكَرْتُمْ لَأَزِيدَنَّكُمْ',
+          arSrc: 'سورة إبراهيم: 7',
+          enText: 'If you are grateful, I will surely increase you.',
+          enSrc: 'Surah Ibrahim: 7'
+        },
+        {
+          id: 8,
+          kind: 'quran',
+          arText: 'إِنَّ اللَّهَ لَا يُغَيِّرُ مَا بِقَوْمٍ حَتَّىٰ يُغَيِّرُوا مَا بِأَنفُسِهِمْ',
+          arSrc: 'سورة الرعد: 11',
+          enText: 'Indeed, Allah will not change the condition of a people until they change what is in themselves.',
+          enSrc: "Surah Ar-Ra'd: 11"
+        }
+      ];
+
+      const BOOKS = [
+        {
+          id: 1,
+          icon: 'fa-atom',
+          arTitle: 'العادات الذرية (Atomic Habits)',
+          enTitle: 'Atomic Habits (James Clear)',
+          arPoints: ['تحسن 1% يومياً يصنع فرقاً كبيراً على المدى الطويل.', 'قاعدة الدقيقتين: اجعل البداية سهلة وبسيطة جداً.'],
+          enPoints: ['1% daily improvements compound over time.', '2-Minute Rule: make starting effortless.'],
+          taskAr: 'تطبيق قاعدة الدقيقتين على عادة واحدة اليوم',
+          taskEn: 'Apply the 2-Minute Rule to one habit today'
+        },
+        {
+          id: 2,
+          icon: 'fa-bullseye',
+          arTitle: 'العمل العميق (Deep Work)',
+          enTitle: 'Deep Work (Cal Newport)',
+          arPoints: ['أبعد الهاتف عن مكان العمل تماماً لتصفية الذهن.', 'خصّص وقتاً محدداً للتركيز بلا مقاطعة.'],
+          enPoints: ['Keep your phone out of sight while working.', 'Schedule uninterrupted deep focus blocks.'],
+          taskAr: 'جلسة عمل عميق 45 دقيقة بدون هاتف',
+          taskEn: '45-min Deep Work session with zero phone'
+        },
+        {
+          id: 3,
+          icon: 'fa-mountain',
+          arTitle: 'الصلابة الذهنية (Can’t Hurt Me)',
+          enTitle: "Can't Hurt Me (Mental Toughness)",
+          arPoints: ['قاعدة 40%: عندما تتعب، لا يزال لديك مخزون طاقة.', 'واجه المهام الصعبة أولاً لبناء الإرادة.'],
+          enPoints: ['40% Rule: when you feel tired, more energy remains.', 'Face mild discomfort daily to build grit.'],
+          taskAr: 'إنجاز مهمة صعبة أو مشي/جري نشط لمدة 20 دقيقة',
+          taskEn: 'Complete one hard task or 20-min brisk walk/run'
+        },
+        {
+          id: 4,
+          icon: 'fa-spa',
+          arTitle: 'قوة الآن (The Power of Now)',
+          enTitle: 'The Power of Now (Eckhart Tolle)',
+          arPoints: ['الحضور في اللحظة الحالية يبدّد القلق.', 'تنفس بهدوء وراقب النعم الحاضرة دون توتر.'],
+          enPoints: ['Presence in the moment quiets anxiety.', 'Pause, breathe calmly, and notice blessings now.'],
+          taskAr: 'وقفة هدوء وتنفس مع الذكر لمدة 5 دقائق',
+          taskEn: '5-min calm breathing & Dhikr mindfulness pause'
+        },
+        {
+          id: 5,
+          icon: 'fa-mosque',
+          arTitle: 'السيرة النبوية (المداومة والسكينة)',
+          enTitle: 'Prophetic Biography (Consistency & Calm)',
+          arPoints: ['أحب الأعمال إلى الله أدومها وإن قلّ.', 'البركة في البكور وتنظيم الوقت حول الصلوات الخمس.'],
+          enPoints: ['Consistent small deeds are dearest to Allah.', 'Barakah lies in early mornings & prayer-anchored days.'],
+          taskAr: 'مراجعة درس واحد من السيرة وتنظيم اليوم حول الصلوات',
+          taskEn: 'Reflect on 1 Seerah lesson & anchor day to prayers'
+        }
+      ];
+
+      const PRESET_CHALLENGES = [
+        { id: 'c1', days: 1, ar: 'بداية اليوم الواحد', en: '1-Day Starter' },
+        { id: 'c7', days: 7, ar: 'تحدي الأسبوع', en: '7-Day Weekly' },
+        { id: 'c14', days: 14, ar: 'تحدي الأسبوعين', en: '14-Day Bi-Weekly' },
+        { id: 'c30', days: 30, ar: 'تحدي الشهر', en: '30-Day Monthly' },
+        { id: 'c90', days: 90, ar: 'تحدي 90 يوماً تحول عميق', en: '90-Day Deep Reset' },
+        { id: 'c365', days: 365, ar: 'تحدي 365 يوماً أسلوب حياة', en: '365-Day Lifestyle' }
+      ];
+
+      // =====================================================================
+      // 2. SAFE STATE & STORAGE (sakina_free_v6)
+      // =====================================================================
+      function defaultState() {
+        return {
+          lang: 'ar',
+          activeTab: 'today',
+          streak: 1,
+          anchorId: 1,
+          activeChallengeId: 'c1',
+          customChallenge: null,
+          challengeDays: {},
+          dailyGoal: '',
+          gratitude: '',
+          mood: '😌',
+          tasks: [
+            { id: 101, ar: 'صلاة الفجر في وقتها', en: 'Fajr prayer on time', done: false },
+            { id: 102, ar: 'أذكار الصباح والامتنان', en: 'Morning Adhkar & Gratitude', done: false },
+            { id: 103, ar: 'قراءة ورد القرآن بتدبر', en: 'Quran reading with reflection', done: false },
+            { id: 104, ar: 'مشي أو رياضة لمدة 20 دقيقة', en: 'Walk or exercise for 20 min', done: false }
+          ],
+          alarms: [
+            { id: 201, time: '05:30', textAr: 'وقت صلاة الفجر وبداية اليوم', textEn: 'Time for Fajr prayer' },
+            { id: 202, time: '20:30', textAr: 'أذكار المساء ومحاسبة النفس', textEn: 'Evening Adhkar & reflection' }
+          ]
+        };
+      }
+
+      let state = defaultState();
+      let lastTriggeredMinute = '';
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              state = Object.assign(defaultState(), parsed);
+              if (!Array.isArray(state.tasks)) state.tasks = defaultState().tasks;
+              if (!Array.isArray(state.alarms)) state.alarms = defaultState().alarms;
+              if (!state.challengeDays || typeof state.challengeDays !== 'object') state.challengeDays = {};
+            }
+          }
+        } catch (err) {
+          console.warn('Could not load state, using defaults:', err);
+          state = defaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.warn('Could not save state:', err);
+        }
+      }
+
+      // =====================================================================
+      // 3. HELPERS (DOM, TOAST, WEB AUDIO, ALARM MODAL)
+      // =====================================================================
+      function el(id) {
+        return document.getElementById(id);
+      }
+
+      function t(key) {
+        const dict = I18N[state.lang] || I18N.ar;
+        return dict[key] !== undefined ? dict[key] : key;
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const box = el('toast');
+        const msgEl = el('toastMessage');
+        if (!box || !msgEl) return;
+        msgEl.textContent = msg;
+        box.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          box.classList.remove('show');
+        }, 2500);
+      }
+
+      function playChime() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const notes = [523.25, 659.25, 783.99];
+          notes.forEach(function (freq, idx) {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = freq;
+            const start = ctx.currentTime + idx * 0.12;
+            gain.gain.setValueAtTime(0.001, start);
+            gain.gain.exponentialRampToValueAtTime(0.14, start + 0.04);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + 0.45);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(start);
+            osc.stop(start + 0.5);
+          });
+        } catch (err) {
+          console.warn('Audio unavailable:', err);
+        }
+      }
+
+      function triggerAlarmAlert(timeStr, messageStr) {
+        playChime();
+        const modal = el('alarmModal');
+        if (modal) {
+          if (el('alarmModalTime')) el('alarmModalTime').textContent = timeStr;
+          if (el('alarmModalMessage')) el('alarmModalMessage').textContent = messageStr;
+          modal.classList.remove('hidden');
+        }
+        try {
+          if ('Notification' in window && Notification.permission === 'granted') {
+            new Notification(t('brand'), { body: timeStr + ' — ' + messageStr });
+          }
+        } catch (err) {
+          console.warn('Notification error:', err);
+        }
+      }
+
+      function getActiveChallenge() {
+        if (state.activeChallengeId === 'custom' && state.customChallenge) {
+          return state.customChallenge;
+        }
+        return PRESET_CHALLENGES.find(function (c) { return c.id === state.activeChallengeId; }) || PRESET_CHALLENGES[0];
+      }
+
+      // =====================================================================
+      // 4. RENDER FUNCTIONS
+      // =====================================================================
+      function renderAll() {
+        document.documentElement.lang = state.lang;
+        document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+
+        document.querySelectorAll('[data-i18n]').forEach(function (node) {
+          node.textContent = t(node.getAttribute('data-i18n'));
+        });
+        document.querySelectorAll('[data-i18n-placeholder]').forEach(function (node) {
+          node.setAttribute('placeholder', t(node.getAttribute('data-i18n-placeholder')));
+        });
+
+        if (el('headerBrand')) el('headerBrand').textContent = t('brand');
+        if (el('headerTagline')) el('headerTagline').textContent = t('tagline');
+        if (el('langToggleLabel')) el('langToggleLabel').textContent = t('langBtn');
+
+        renderTabs();
+        renderStatusBar();
+        renderToday();
+        renderSunnah();
+        renderBooks();
+        renderChallengesAndAlarms();
+      }
+
+      function renderTabs() {
+        document.querySelectorAll('.tab-btn').forEach(function (btn) {
+          const active = btn.getAttribute('data-tab') === state.activeTab;
+          btn.classList.toggle('bg-emeraldDeep', active);
+          btn.classList.toggle('text-white', active);
+          btn.classList.toggle('text-emeraldDeep', !active);
+          btn.classList.toggle('hover:bg-ivoryWarm', !active);
+        });
+        document.querySelectorAll('.tab-panel').forEach(function (panel) {
+          panel.classList.toggle('active', panel.id === 'panel-' + state.activeTab);
+        });
+      }
+
+      function renderStatusBar() {
+        const ch = getActiveChallenge();
+        const doneArr = state.challengeDays[ch.id] || [];
+        const dayNum = Math.min(doneArr.length + 1, ch.days);
+        const chName = state.lang === 'ar' ? ch.ar : ch.en;
+        if (el('statusChallenge')) {
+          el('statusChallenge').textContent = chName + ' • ' + dayNum + '/' + ch.days;
+        }
+        const totalTasks = state.tasks.length;
+        const doneTasks = state.tasks.filter(function (x) { return x.done; }).length;
+        const pct = totalTasks ? Math.round((doneTasks / totalTasks) * 100) : 0;
+        if (el('statusProgress')) el('statusProgress').textContent = pct + '%';
+        if (el('statusStreak')) el('statusStreak').textContent = state.streak;
+        if (el('statusAlarms')) el('statusAlarms').textContent = state.alarms.length;
+      }
+
+      function renderToday() {
+        const anchor = ANCHORS.find(function (a) { return a.id === state.anchorId; }) || ANCHORS[0];
+        if (el('anchorKindLabel')) el('anchorKindLabel').textContent = anchor.kind === 'quran' ? t('quranBadge') : t('hadithBadge');
+        if (el('anchorText')) el('anchorText').textContent = state.lang === 'ar' ? anchor.arText : anchor.enText;
+        if (el('anchorSource')) el('anchorSource').textContent = state.lang === 'ar' ? anchor.arSrc : anchor.enSrc;
+
+        const total = state.tasks.length;
+        const doneCount = state.tasks.filter(function (x) { return x.done; }).length;
+        const activeIdx = state.tasks.findIndex(function (x) { return !x.done; });
+        const pct = total ? Math.round((doneCount / total) * 100) : 0;
+
+        if (el('todayProgressBar')) el('todayProgressBar').style.width = pct + '%';
+        if (el('todayStepSubtitle')) {
+          el('todayStepSubtitle').textContent = doneCount + ' / ' + total + ' (' + pct + '%)';
+        }
+        if (el('allDoneBanner')) {
+          el('allDoneBanner').classList.toggle('hidden', !(total > 0 && activeIdx === -1));
+        }
+
+        if (el('dailyGoalInput') && el('dailyGoalInput').value !== state.dailyGoal) {
+          el('dailyGoalInput').value = state.dailyGoal || '';
+        }
+        if (el('gratitudeInput') && el('gratitudeInput').value !== state.gratitude) {
+          el('gratitudeInput').value = state.gratitude || '';
+        }
+        document.querySelectorAll('.mood-btn').forEach(function (btn) {
+          const active = btn.getAttribute('data-mood') === state.mood;
+          btn.classList.toggle('bg-goldSoft', active);
+          btn.classList.toggle('border-goldMuted', active);
+          btn.classList.toggle('border-ivoryWarm', !active);
+        });
+
+        const container = el('tasksContainer');
+        if (!container) return;
+        container.innerHTML = '';
+
+        state.tasks.forEach(function (task, idx) {
+          const title = state.lang === 'ar' ? (task.ar || task.en) : (task.en || task.ar);
+          const isDone = !!task.done;
+          const isActive = idx === activeIdx;
+
+          const card = document.createElement('div');
+          if (isDone) {
+            card.className = 'bg-emeraldSoft/80 border border-emeraldDeep/15 rounded-2xl p-4 flex items-center justify-between gap-3';
+          } else if (isActive) {
+            card.className = 'bg-white border-2 border-goldMuted active-step-card rounded-2xl p-5 space-y-3 shadow-md';
+          } else {
+            card.className = 'bg-ivoryWarm/80 border border-goldMuted/20 rounded-2xl p-4 flex items-center justify-between gap-3 opacity-70';
+          }
+
+          const topRow = document.createElement('div');
+          topRow.className = 'flex items-center justify-between gap-3 w-full';
+
+          const left = document.createElement('div');
+          left.className = 'flex items-center gap-3 min-w-0';
+
+          const badge = document.createElement('div');
+          badge.className = 'w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 text-xs font-extrabold ' +
+            (isDone ? 'bg-emeraldDeep text-white' : isActive ? 'bg-goldSoft text-goldMuted border border-goldMuted' : 'bg-white text-inkMuted border border-goldMuted/25');
+          badge.textContent = isDone ? '✓' : (idx + 1);
+
+          const textWrap = document.createElement('div');
+          textWrap.className = 'min-w-0';
+
+          const titleEl = document.createElement('p');
+          titleEl.className = 'text-sm sm:text-base font-bold truncate ' +
+            (isDone ? 'text-emeraldDeep line-through opacity-80' : isActive ? 'text-emeraldDeep' : 'text-inkMuted');
+          titleEl.textContent = title;
+          textWrap.appendChild(titleEl);
+
+          if (!isDone && !isActive) {
+            const lockNote = document.createElement('p');
+            lockNote.className = 'text-[11px] text-inkMuted';
+            lockNote.textContent = t('lockedMsg');
+            textWrap.appendChild(lockNote);
+          }
+
+          left.appendChild(badge);
+          left.appendChild(textWrap);
+
+          const right = document.createElement('div');
+          right.className = 'flex items-center gap-2 flex-shrink-0';
+
+          if (isDone) {
+            const donePill = document.createElement('span');
+            donePill.className = 'text-[10px] font-bold px-2.5 py-1 rounded-full bg-white text-emeraldDeep';
+            donePill.textContent = t('doneBadge');
+            right.appendChild(donePill);
+          }
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'p-2 rounded-lg text-inkMuted hover:text-red-600 hover:bg-red-50 transition';
+          delBtn.setAttribute('data-action', 'delete-task');
+          delBtn.setAttribute('data-id', String(task.id));
+          delBtn.innerHTML = '<i class="fa-solid fa-trash-can text-xs"></i>';
+          right.appendChild(delBtn);
+
+          topRow.appendChild(left);
+          topRow.appendChild(right);
+          card.appendChild(topRow);
+
+          if (isActive) {
+            const completeBtn = document.createElement('button');
+            completeBtn.type = 'button';
+            completeBtn.className = 'w-full py-3 rounded-xl bg-emeraldDeep hover:bg-emeraldDeep/90 text-white text-sm font-extrabold transition flex items-center justify-center gap-2';
+            completeBtn.setAttribute('data-action', 'complete-task');
+            completeBtn.setAttribute('data-id', String(task.id));
+            completeBtn.innerHTML = '<i class="fa-solid fa-circle-check text-goldMuted"></i><span>' + t('markDone') + '</span>';
+            card.appendChild(completeBtn);
+          }
+
+          container.appendChild(card);
+        });
+      }
+
+      function renderSunnah() {
+        const grid = el('sunnahGrid');
+        if (!grid) return;
+        grid.innerHTML = '';
+
+        ANCHORS.forEach(function (a) {
+          const isPinned = state.anchorId === a.id;
+          const card = document.createElement('div');
+          card.className = 'card-luxury p-5 flex flex-col justify-between gap-4 ' +
+            (isPinned ? 'border-2 border-goldMuted bg-goldSoft/25' : '');
+
+          const body = document.createElement('div');
+          body.className = 'space-y-2.5';
+
+          const badge = document.createElement('span');
+          badge.className = 'inline-block text-[10px] font-bold px-2.5 py-0.5 rounded-full ' +
+            (a.kind === 'quran' ? 'bg-emeraldSoft text-emeraldDeep' : 'bg-goldSoft text-goldMuted');
+          badge.textContent = a.kind === 'quran' ? t('quranBadge') : t('hadithBadge');
+
+          const quote = document.createElement('p');
+          quote.className = 'font-serif-luxury text-xl text-emeraldDeep leading-relaxed';
+          quote.textContent = state.lang === 'ar' ? a.arText : a.enText;
+
+          const src = document.createElement('p');
+          src.className = 'text-xs font-semibold text-goldMuted';
+          src.textContent = state.lang === 'ar' ? a.arSrc : a.enSrc;
+
+          body.appendChild(badge);
+          body.appendChild(quote);
+          body.appendChild(src);
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'w-full py-2.5 rounded-xl text-xs font-extrabold transition ' +
+            (isPinned ? 'bg-goldMuted text-emeraldDeep' : 'bg-emeraldSoft hover:bg-emeraldDeep hover:text-white text-emeraldDeep');
+          btn.setAttribute('data-action', 'pin-anchor');
+          btn.setAttribute('data-id', String(a.id));
+          btn.textContent = isPinned ? t('pinnedBadge') : t('pinAnchorBtn');
+
+          card.appendChild(body);
+          card.appendChild(btn);
+          grid.appendChild(card);
+        });
+      }
+
+      function renderBooks() {
+        const grid = el('booksGrid');
+        if (!grid) return;
+        grid.innerHTML = '';
+
+        BOOKS.forEach(function (b) {
+          const card = document.createElement('div');
+          card.className = 'card-luxury p-5 flex flex-col justify-between gap-4';
+
+          const top = document.createElement('div');
+          top.className = 'space-y-2.5';
+
+          const iconWrap = document.createElement('div');
+          iconWrap.className = 'w-10 h-10 rounded-xl bg-emeraldSoft text-emeraldDeep flex items-center justify-center';
+          iconWrap.innerHTML = '<i class="fa-solid ' + b.icon + '"></i>';
+
+          const title = document.createElement('h3');
+          title.className = 'text-base font-extrabold text-emeraldDeep';
+          title.textContent = state.lang === 'ar' ? b.arTitle : b.enTitle;
+
+          const ul = document.createElement('ul');
+          ul.className = 'space-y-1.5 text-xs sm:text-sm text-inkMuted list-disc list-inside';
+          (state.lang === 'ar' ? b.arPoints : b.enPoints).forEach(function (pt) {
+            const li = document.createElement('li');
+            li.textContent = pt;
+            ul.appendChild(li);
+          });
+
+          top.appendChild(iconWrap);
+          top.appendChild(title);
+          top.appendChild(ul);
+
+          const actions = document.createElement('div');
+          actions.className = 'grid grid-cols-2 gap-2';
+
+          const applyBtn = document.createElement('button');
+          applyBtn.type = 'button';
+          applyBtn.className = 'py-2.5 px-3 rounded-xl bg-emeraldDeep hover:bg-emeraldDeep/90 text-white text-xs font-extrabold transition flex items-center justify-center gap-1.5';
+          applyBtn.setAttribute('data-action', 'apply-book');
+          applyBtn.setAttribute('data-id', String(b.id));
+          applyBtn.innerHTML = '<i class="fa-solid fa-plus"></i><span>' + t('applyTodayBtn') + '</span>';
+
+          const alarmBtn = document.createElement('button');
+          alarmBtn.type = 'button';
+          alarmBtn.className = 'py-2.5 px-3 rounded-xl bg-goldSoft hover:bg-goldMuted text-emeraldDeep text-xs font-extrabold border border-goldMuted/40 transition flex items-center justify-center gap-1.5';
+          alarmBtn.setAttribute('data-action', 'alarm-book');
+          alarmBtn.setAttribute('data-id', String(b.id));
+          alarmBtn.innerHTML = '<i class="fa-solid fa-bell"></i><span>' + t('setAlarmBtn') + '</span>';
+
+          actions.appendChild(applyBtn);
+          actions.appendChild(alarmBtn);
+
+          card.appendChild(top);
+          card.appendChild(actions);
+          grid.appendChild(card);
+        });
+      }
+
+      function renderChallengesAndAlarms() {
+        const active = getActiveChallenge();
+        const doneArr = state.challengeDays[active.id] || [];
+        const pct = active.days ? Math.round((doneArr.length / active.days) * 100) : 0;
+
+        if (el('activeChTitle')) el('activeChTitle').textContent = state.lang === 'ar' ? active.ar : active.en;
+        if (el('activeChCount')) el('activeChCount').textContent = doneArr.length + ' / ' + active.days;
+        if (el('activeChBar')) el('activeChBar').style.width = pct + '%';
+
+        const grid = el('dayGridContainer');
+        if (grid) {
+          grid.innerHTML = '';
+          for (let d = 1; d <= active.days; d++) {
+            const isDone = doneArr.indexOf(d) !== -1;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'h-9 rounded-lg text-xs font-bold border transition ' +
+              (isDone ? 'bg-emeraldDeep text-white border-emeraldDeep' : 'bg-ivory hover:bg-goldSoft text-emeraldDeep border-goldMuted/25');
+            btn.setAttribute('data-action', 'toggle-day');
+            btn.setAttribute('data-day', String(d));
+            btn.textContent = isDone ? (d + '✓') : String(d);
+            grid.appendChild(btn);
+          }
+        }
+
+        const presetGrid = el('presetChGrid');
+        if (presetGrid) {
+          presetGrid.innerHTML = '';
+          PRESET_CHALLENGES.forEach(function (ch) {
+            const isCurrent = state.activeChallengeId === ch.id;
+
+            const card = document.createElement('div');
+            card.className = 'rounded-2xl p-4 border flex flex-col justify-between gap-3 transition ' +
+              (isCurrent ? 'bg-emeraldDeep text-white border-emeraldDeep shadow-md' : 'bg-white border-goldMuted/25 shadow-sm');
+
+            const top = document.createElement('div');
+            top.className = 'space-y-1';
+
+            const badge = document.createElement('span');
+            badge.className = 'inline-block text-[10px] font-bold px-2 py-0.5 rounded-full ' +
+              (isCurrent ? 'bg-white/15 text-goldMuted' : 'bg-ivoryWarm text-emeraldDeep');
+            badge.textContent = ch.days + ' ' + t('daysWord');
+
+            const title = document.createElement('h4');
+            title.className = 'text-sm font-extrabold ' + (isCurrent ? 'text-white' : 'text-emeraldDeep');
+            title.textContent = state.lang === 'ar' ? ch.ar : ch.en;
+
+            top.appendChild(badge);
+            top.appendChild(title);
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'w-full py-2 rounded-xl text-xs font-extrabold transition ' +
+              (isCurrent ? 'bg-goldMuted text-emeraldDeep' : 'bg-emeraldSoft hover:bg-emeraldDeep hover:text-white text-emeraldDeep');
+            btn.setAttribute('data-action', 'select-challenge');
+            btn.setAttribute('data-id', ch.id);
+            btn.textContent = isCurrent ? t('activeBtn') : t('startBtn');
+
+            card.appendChild(top);
+            card.appendChild(btn);
+            presetGrid.appendChild(card);
+          });
+        }
+
+        // Populate alarm task dropdown safely
+        const sel = el('alarmTaskSelect');
+        if (sel) {
+          sel.innerHTML = '';
+          const firstOpt = document.createElement('option');
+          firstOpt.value = '';
+          firstOpt.textContent = t('pickTaskOpt');
+          sel.appendChild(firstOpt);
+
+          state.tasks.forEach(function (task) {
+            const opt = document.createElement('option');
+            const label = state.lang === 'ar' ? (task.ar || task.en) : (task.en || task.ar);
+            opt.value = label;
+            opt.textContent = label;
+            sel.appendChild(opt);
+          });
+        }
+
+        // Alarms list
+        const list = el('alarmsList');
+        if (!list) return;
+        list.innerHTML = '';
+
+        if (state.alarms.length === 0) {
+          const empty = document.createElement('p');
+          empty.className = 'text-xs text-inkMuted text-center py-4';
+          empty.textContent = t('emptyAlarms');
+          list.appendChild(empty);
+          return;
+        }
+
+        state.alarms.forEach(function (al) {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-3 p-3 rounded-xl bg-ivory border border-goldMuted/20';
+
+          const left = document.createElement('div');
+          left.className = 'flex items-center gap-3 min-w-0';
+
+          const timePill = document.createElement('span');
+          timePill.className = 'px-2.5 py-1 rounded-lg bg-emeraldSoft text-emeraldDeep font-mono font-bold text-xs flex-shrink-0';
+          timePill.textContent = al.time;
+
+          const text = document.createElement('span');
+          text.className = 'text-xs sm:text-sm font-semibold truncate';
+          text.textContent = state.lang === 'ar' ? (al.textAr || al.textEn) : (al.textEn || al.textAr);
+
+          left.appendChild(timePill);
+          left.appendChild(text);
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'p-2 rounded-lg text-inkMuted hover:text-red-600 hover:bg-red-50 transition flex-shrink-0';
+          delBtn.setAttribute('data-action', 'delete-alarm');
+          delBtn.setAttribute('data-id', String(al.id));
+          delBtn.innerHTML = '<i class="fa-solid fa-trash-can text-xs"></i>';
+
+          row.appendChild(left);
+          row.appendChild(delBtn);
+          list.appendChild(row);
+        });
+      }
+
+      // =====================================================================
+      // 5. EVENT BINDING (CLEAN DELEGATION, ZERO INLINE JS)
+      // =====================================================================
+      function bindEvents() {
+        if (el('langToggleBtn')) {
+          el('langToggleBtn').addEventListener('click', function () {
+            state.lang = state.lang === 'ar' ? 'en' : 'ar';
+            saveState();
+            renderAll();
+          });
+        }
+
+        if (el('goToSunnahBtn')) {
+          el('goToSunnahBtn').addEventListener('click', function () {
+            state.activeTab = 'sunnah';
+            saveState();
+            renderTabs();
+          });
+        }
+
+        document.querySelectorAll('.tab-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.activeTab = btn.getAttribute('data-tab') || 'today';
+            saveState();
+            renderTabs();
+          });
+        });
+
+        if (el('addTaskForm')) {
+          el('addTaskForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const input = el('newTaskInput');
+            if (!input) return;
+            const val = input.value.trim();
+            if (!val) return;
+            state.tasks.push({ id: Date.now(), ar: val, en: val, done: false });
+            input.value = '';
+            saveState();
+            renderAll();
+            showToast(t('toastTaskAdded'));
+          });
+        }
+
+        if (el('resetTodayBtn')) {
+          el('resetTodayBtn').addEventListener('click', function () {
+            state.tasks.forEach(function (task) { task.done = false; });
+            saveState();
+            renderAll();
+            showToast(t('toastResetToday'));
+          });
+        }
+
+        if (el('tasksContainer')) {
+          el('tasksContainer').addEventListener('click', function (e) {
+            const btn = e.target.closest('button[data-action]');
+            if (!btn) return;
+            const action = btn.getAttribute('data-action');
+            const id = Number(btn.getAttribute('data-id'));
+
+            if (action === 'complete-task') {
+              const target = state.tasks.find(function (x) { return x.id === id; });
+              if (!target) return;
+              target.done = true;
+              playChime();
+
+              const remaining = state.tasks.some(function (x) { return !x.done; });
+              if (!remaining) {
+                const ch = getActiveChallenge();
+                if (!Array.isArray(state.challengeDays[ch.id])) state.challengeDays[ch.id] = [];
+                const arr = state.challengeDays[ch.id];
+                for (let d = 1; d <= ch.days; d++) {
+                  if (arr.indexOf(d) === -1) { arr.push(d); break; }
+                }
+                state.streak += 1;
+                showToast(t('toastDayDone'));
+              } else {
+                showToast(t('toastStepDone'));
+              }
+              saveState();
+              renderAll();
+            } else if (action === 'delete-task') {
+              state.tasks = state.tasks.filter(function (x) { return x.id !== id; });
+              saveState();
+              renderAll();
+              showToast(t('toastTaskDeleted'));
+            }
+          });
+        }
+
+        if (el('dailyGoalInput')) {
+          el('dailyGoalInput').addEventListener('input', function (e) {
+            state.dailyGoal = e.target.value;
+            saveState();
+          });
+        }
+        if (el('gratitudeInput')) {
+          el('gratitudeInput').addEventListener('input', function (e) {
+            state.gratitude = e.target.value;
+            saveState();
+          });
+        }
+        if (el('moodButtons')) {
+          el('moodButtons').addEventListener('click', function (e) {
+            const btn = e.target.closest('button[data-mood]');
+            if (!btn) return;
+            state.mood = btn.getAttribute('data-mood');
+            saveState();
+            renderToday();
+          });
+        }
+
+        if (el('sunnahGrid')) {
+          el('sunnahGrid').addEventListener('click', function (e) {
+            const btn = e.target.closest('button[data-action="pin-anchor"]');
+            if (!btn) return;
+            state.anchorId = Number(btn.getAttribute('data-id'));
+            saveState();
+            renderToday();
+            renderSunnah();
+            showToast(t('toastAnchorPinned'));
+          });
+        }
+
+        if (el('booksGrid')) {
+          el('booksGrid').addEventListener('click', function (e) {
+            const btn = e.target.closest('button[data-action]');
+            if (!btn) return;
+            const action = btn.getAttribute('data-action');
+            const id = Number(btn.getAttribute('data-id'));
+            const book = BOOKS.find(function (b) { return b.id === id; });
+            if (!book) return;
+
+            if (action === 'apply-book') {
+              state.tasks.push({ id: Date.now(), ar: book.taskAr, en: book.taskEn, done: false });
+              state.activeTab = 'today';
+              saveState();
+              renderAll();
+              showToast(t('toastBookApplied'));
+            } else if (action === 'alarm-book') {
+              state.activeTab = 'challenges';
+              saveState();
+              renderTabs();
+              if (el('alarmCustomInput')) {
+                el('alarmCustomInput').value = state.lang === 'ar' ? book.taskAr : book.taskEn;
+                el('alarmCustomInput').focus();
+              }
+              showToast(t('toastAlarmPrefilled'));
+            }
+          });
+        }
+
+        if (el('customChallengeForm')) {
+          el('customChallengeForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const nameInput = el('customChName');
+            const daysInput = el('customChDays');
+            const name = nameInput ? nameInput.value.trim() : '';
+            const days = Math.max(1, Math.min(365, parseInt(daysInput ? daysInput.value : '21', 10) || 21));
+            if (!name) return;
+            state.customChallenge = { id: 'custom', days: days, ar: name, en: name };
+            state.activeChallengeId = 'custom';
+            state.challengeDays.custom = [];
+            if (nameInput) nameInput.value = '';
+            saveState();
+            renderAll();
+            showToast(t('toastCustomCh'));
+          });
+        }
+
+        if (el('dayGridContainer')) {
+          el('dayGridContainer').addEventListener('click', function (e) {
+            const btn = e.target.closest('button[data-action="toggle-day"]');
+            if (!btn) return;
+            const day = Number(btn.getAttribute('data-day'));
+            const ch = getActiveChallenge();
+            if (!Array.isArray(state.challengeDays[ch.id])) state.challengeDays[ch.id] = [];
+            const arr = state.challengeDays[ch.id];
+            const idx = arr.indexOf(day);
+            if (idx === -1) arr.push(day);
+            else arr.splice(idx, 1);
+            saveState();
+            renderStatusBar();
+            renderChallengesAndAlarms();
+          });
+        }
+
+        if (el('presetChGrid')) {
+          el('presetChGrid').addEventListener('click', function (e) {
+            const btn = e.target.closest('button[data-action="select-challenge"]');
+            if (!btn) return;
+            const id = btn.getAttribute('data-id');
+            const ch = PRESET_CHALLENGES.find(function (c) { return c.id === id; });
+            if (!ch) return;
+            state.activeChallengeId = ch.id;
+            saveState();
+            renderAll();
+            showToast(t('toastChActive'));
+          });
+        }
+
+        if (el('enableNotifBtn')) {
+          el('enableNotifBtn').addEventListener('click', function () {
+            if (!('Notification' in window)) {
+              showToast(t('toastNotifDenied'));
+              return;
+            }
+            Notification.requestPermission().then(function (perm) {
+              showToast(perm === 'granted' ? t('toastNotifGranted') : t('toastNotifDenied'));
+            }).catch(function () {
+              showToast(t('toastNotifDenied'));
+            });
+          });
+        }
+
+        if (el('testAlarmBtn')) {
+          el('testAlarmBtn').addEventListener('click', function () {
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+            const sampleMsg = state.lang === 'ar'
+              ? 'هذا اختبار لمنبه مذكرة السكينة'
+              : 'This is a test alert from Sakina Journal';
+            triggerAlarmAlert(hh + ':' + mm, sampleMsg);
+          });
+        }
+
+        if (el('dismissAlarmModalBtn')) {
+          el('dismissAlarmModalBtn').addEventListener('click', function () {
+            if (el('alarmModal')) el('alarmModal').classList.add('hidden');
+          });
+        }
+
+        if (el('addAlarmForm')) {
+          el('addAlarmForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const timeVal = el('alarmTimeInput') ? el('alarmTimeInput').value : '05:30';
+            const customVal = el('alarmCustomInput') ? el('alarmCustomInput').value.trim() : '';
+            const selectVal = el('alarmTaskSelect') ? el('alarmTaskSelect').value.trim() : '';
+            const label = customVal || selectVal;
+            if (!label) {
+              showToast(t('toastAlarmEmpty'));
+              return;
+            }
+            state.alarms.push({ id: Date.now(), time: timeVal || '05:30', textAr: label, textEn: label });
+            if (el('alarmCustomInput')) el('alarmCustomInput').value = '';
+            saveState();
+            renderStatusBar();
+            renderChallengesAndAlarms();
+            showToast(t('toastAlarmAdded'));
+          });
+        }
+
+        if (el('alarmsList')) {
+          el('alarmsList').addEventListener('click', function (e) {
+            const btn = e.target.closest('button[data-action="delete-alarm"]');
+            if (!btn) return;
+            const id = Number(btn.getAttribute('data-id'));
+            state.alarms = state.alarms.filter(function (a) { return a.id !== id; });
+            saveState();
+            renderStatusBar();
+            renderChallengesAndAlarms();
+          });
+        }
+      }
+
+      // Check scheduled alarms every 30 seconds
+      function startAlarmWatcher() {
+        setInterval(function () {
+          const now = new Date();
+          const hh = String(now.getHours()).padStart(2, '0');
+          const mm = String(now.getMinutes()).padStart(2, '0');
+          const current = hh + ':' + mm;
+          if (current === lastTriggeredMinute) return;
+          const match = state.alarms.find(function (a) { return a.time === current; });
+          if (match) {
+            lastTriggeredMinute = current;
+            const msg = state.lang === 'ar' ? (match.textAr || match.textEn) : (match.textEn || match.textAr);
+            triggerAlarmAlert(current, msg);
+          }
+        }, 30000);
+      }
+
+      // =====================================================================
+      // 6. INIT
+      // =====================================================================
+      document.addEventListener('DOMContentLoaded', function () {
+        loadState();
+        bindEvents();
+        renderAll();
+        startAlarmWatcher();
+      });
+    })();
+  </script>
+</body>
+</html>
